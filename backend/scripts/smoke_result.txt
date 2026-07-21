@@ -1,0 +1,45 @@
+﻿PASS health {"status":"ok","app":"question-bank-py"}
+PASS login {'success': True, 'message': 'ok', 'data': {'token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidXNlcm5hbWUiOiJhZG1pbiIsInJvbGVDb2RlIjoiQURNSU4iLCJ0ZW5hbnRJZCI6MSwiZXhwI
+PASS GET /api/question-banks {"success":true,"message":"ok","data":[{"id":1,"tenantId":1,"ownerUserId":1,"name":"综合模拟题库","description":"demo","status":1,"sortOrder":1}]}
+PASS GET /api/knowledge-points {"success":true,"message":"ok","data":[{"id":1,"bankId":1,"parentId":0,"name":"Java 基础","description":"demo","sortOrder":1}]}
+PASS GET /api/questions?current=1&size=10 {"success":true,"message":"ok","data":{"records":[{"id":2,"bankId":1,"knowledgePointId":1,"type":"JUDGE","title":"事务的 ACID 中 I 表示隔离性。","difficulty":"EASY","score":0.5,"analysis":"I
+PASS GET /api/papers {"success":true,"message":"ok","data":[{"id":1,"bankId":1,"name":"智能题库演示卷","durationMinutes":30,"totalScore":1.5,"status":1}]}
+PASS GET /api/notices {"success":true,"message":"ok","data":[{"id":1,"title":"使用指南","content":"<p>欢迎使用智能题库</p>","recommended":1,"status":1,"sortOrder":1,"createdAt":"2026-07-20 16:25:13","updatedAt":"20
+PASS GET /api/admin/notices {"success":true,"message":"ok","data":[{"id":1,"title":"使用指南","content":"<p>欢迎使用智能题库</p>","recommended":1,"status":1,"sortOrder":1,"createdAt":"2026-07-20 16:25:13","updatedAt":"20
+PASS GET /api/options/roles {"success":true,"message":"ok","data":[{"code":"ADMIN","name":"超级管理员"},{"code":"MANAGER","name":"授权管理员"},{"code":"STUDENT","name":"考生"}]}
+PASS GET /api/admin/roles {"success":true,"message":"ok","data":[{"id":3,"code":"STUDENT","name":"考生","description":null,"status":1,"menuIds":[],"permissionCodes":[]},{"id":2,"code":"MANAGER","name":"授权管理员"
+PASS GET /api/admin/functions {"success":true,"message":"ok","data":[{"id":1,"code":"QUESTION","name":"题目管理","module":"题库业务","path":"/admin/questions","description":null,"sortOrder":1,"status":1},{"id":2,"code"
+PASS GET /api/admin/menus {"success":true,"message":"ok","data":[{"id":1,"parentId":0,"name":"数据看板","path":"/admin","component":"admin/Dashboard","icon":"el-icon-s-home","permissionCode":"DASHBOARD","menuKi
+PASS GET /api/admin/tenants {"success":true,"message":"ok","data":[{"id":1,"code":"DEFAULT","name":"默认租户","status":1,"createdAt":"2026-07-20 16:25:13"}]}
+PASS GET /api/admin/dashboard/summary {"success":true,"message":"ok","data":{"userCount":2,"questionCount":2,"paperCount":1,"bankCount":1,"examCount":0,"wrongCount":0,"noticeCount":1}}
+PASS GET /api/permissions/my {"success":true,"message":"ok","data":{"permissionCodes":["AI_CHAT","DASHBOARD","EXAM_TASK","FUNCTION_MANAGE","KNOWLEDGE_POINT","MENU_MANAGE","NOTICE","OPERATION_LOG","PAPER","QUES
+PASS GET /api/menus/my {"success":true,"message":"ok","data":[{"id":1,"parentId":0,"name":"数据看板","path":"/admin","component":"admin/Dashboard","icon":"el-icon-s-home","permissionCode":"DASHBOARD","menuKi
+PASS GET /api/admin/operation-logs?current=1&size=10 {"success":true,"message":"ok","data":{"records":[],"total":0,"current":1,"size":10}}
+PASS GET /api/ai-chat/sessions {"success":true,"message":"ok","data":[]}
+PASS practice questions {"success":true,"message":"ok","data":[{"id":1,"bankId":1,"knowledgePointId":1,"type":"SINGLE","title":"Java 中用于表示键值对集合的接口是？","difficulty":"EASY","score":1.0,"analysis":"Map","stat
+PASS practice submit correct {"success":true,"message":"ok","data":{"correct":true,"manualReview":false,"correctAnswer":"B","analysis":"Map","userAnswer":"B","questionId":1}}
+PASS exam start {"success":true,"message":"ok","data":{"examRecordId":1,"paperId":1,"paperName":"智能题库演示卷","durationMinutes":30,"questions":[{"id":1,"bankId":1,"knowledgePointId":1,"type":"SINGLE",
+PASS exam submit {"success":true,"message":"ok","data":{"examRecordId":1,"score":1.5,"totalScore":1.5,"scoreRate":100.0,"wrongQuestions":[],"durationSeconds":10}}
+PASS paper generate {"success":true,"message":"ok","data":{"id":2,"bankId":1,"name":"冒烟组卷","durationMinutes":45,"totalScore":1.5,"questionCount":2,"status":1}}
+PASS import template bytes=5151 ct=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+PASS comment create {"success":true,"message":"ok","data":{"id":1}}
+PASS comment list {"success":true,"message":"ok","data":[{"id":1,"questionId":1,"userId":3,"username":"student","realName":"演示考生","content":"这题不错","visibility":"PUBLIC","createdAt":"2026-07-20 16:25
+PASS exam task candidates {"success":true,"message":"ok","data":[{"id":3,"username":"student","realName":"演示考生","roleCode":"STUDENT"}]}
+PASS exam task create {"success":true,"message":"ok","data":{"id":1,"tenantId":1,"bankId":1,"paperId":1,"paperName":"智能题库演示卷","name":"冒烟考试任务","description":null,"scheduleType":"PERMANENT","startTime":nu
+PASS exam task publish {"success":true,"message":"ok","data":{"id":1,"tenantId":1,"bankId":1,"paperId":1,"paperName":"智能题库演示卷","name":"冒烟考试任务","description":null,"scheduleType":"PERMANENT","startTime":nu
+PASS my exam tasks {"success":true,"message":"ok","data":[{"id":1,"name":"冒烟考试任务","description":null,"status":1,"paperId":1,"paperName":"智能题库演示卷","scheduleType":"PERMANENT","startTime":null,"endTime"
+PASS exam task start {"success":true,"message":"ok","data":{"examRecordId":2,"taskId":1,"paperId":1,"paperName":"智能题库演示卷","durationMinutes":30,"questions":[{"id":1,"snapshotId":1,"bankId":1,"knowledgeP
+PASS exam task draft {"success":true,"message":"ok","data":{"examRecordId":2,"saved":1}}
+PASS exam task submit {"success":true,"message":"ok","data":{"examRecordId":2,"taskId":1,"score":1.5,"totalScore":1.5,"scoreRate":100.0,"wrongQuestions":[],"durationSeconds":12}}
+PASS ai chat create session {"success":true,"message":"ok","data":{"id":1,"userId":1,"title":"冒烟对话","sourceType":"LOCAL","createdAt":"2026-07-20 16:25:13","updatedAt":"2026-07-20 16:25:13"}}
+PASS ai chat send local {"success":true,"message":"ok","data":{"session":{"id":1,"userId":1,"title":"冒烟对话","sourceType":"LOCAL","createdAt":"2026-07-20 16:25:13","updatedAt":"2026-07-21 00:25:13.505996"},
+PASS ai chat sse local data: {"type": "session", "data": {"id": 1, "userId": 1, "title": "冒烟对话", "sourceType": "LOCAL", "createdAt": "2026-07-20 16:25:13", "updatedAt": "2026-07-21 00:25:13.515998"}}
+
+da
+PASS ai generate without key fails cleanly {"success":false,"message":"系统未配置 DEEPSEEK_API_KEY","data":null}
+PASS GET /api/wrong-questions {"success":true,"message":"ok","data":[]}
+PASS GET /api/recommendations/next-practice {"success":true,"message":"ok","data":{"reason":"暂无错题，随机推荐练习","knowledgePointId":null,"questions":[{"id":1,"bankId":1,"knowledgePointId":1,"type":"SINGLE","title":"Java 中用于表示键值对集合的
+PASS GET /api/statistics/student-overview {"success":true,"message":"ok","data":{"totalAnswerCount":5,"correctCount":5,"correctRate":100.0,"wrongCount":0,"suggestion":"继续保持，可尝试模拟考试巩固","recentExams":[{"id":2,"paperId":1,"sc
+
+==== SUMMARY ====
+total=40 pass=40 fail=0
