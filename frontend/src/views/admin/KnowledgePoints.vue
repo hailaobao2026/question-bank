@@ -70,6 +70,7 @@
 
 <script>
 import { deleteKnowledgePoint, exportAdminModule, fetchKnowledgePoints, fetchQuestionBanks, saveKnowledgePoint } from '../../api'
+import { asList, asPage } from '../../utils/list'
 import { downloadBlob } from '../../utils/download'
 
 export default {
@@ -104,14 +105,14 @@ export default {
   },
   async created() {
     const [, banks] = await Promise.all([this.load(), fetchQuestionBanks()])
-    this.banks = banks
+    this.banks = asList(banks)
   },
   methods: {
     async load() {
-      const result = await fetchKnowledgePoints({ ...this.filters, current: this.page.current, size: this.page.size })
-      this.list = result.records || []
-      this.total = result.total || 0
-      this.page.current = result.current || 1
+      const result = asPage(await fetchKnowledgePoints({ ...this.filters, current: this.page.current, size: this.page.size }))
+      this.list = result.records
+      this.total = result.total
+      this.page.current = result.current
     },
     resetPage() {
       this.page.current = 1

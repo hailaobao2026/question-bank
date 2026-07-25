@@ -2,7 +2,7 @@
 
 将原 question_bank 项目从 Java/Spring Boot 改造为 **Python FastAPI + MySQL + JWT**，工程风格对齐 genai-craft（env 配置、健康检查、Docker Compose、上传目录），前端保留 Vue2 以兼容既有业务页面。
 
-更新时间：2026-07-21
+更新时间：2026-07-25
 
 ## 目录结构
 
@@ -76,6 +76,7 @@ question-bank-py/
 - 考试任务 60 秒定时强制交卷
 - 解析视频上传与静态访问
 - SQLite 冒烟 + MySQL E2E 验证
+- 管理端列表接口与 Vue2 页面契约对齐（题库 / 知识点 / 题目 / 试卷 / 考试任务）
 
 ## 快速启动（本地）
 
@@ -156,13 +157,14 @@ docker compose up -d --build
 ## 验证
 
 ```bash
-python backend/scripts/smoke_test.py
-python backend/scripts/mysql_e2e.py
+cd backend
+APP_ENV=development SMOKE_TEST=1 python3 -u scripts/smoke_test.py
+python3 scripts/mysql_e2e.py
 ```
 
 近期验证结果：
 
-- SQLite 冒烟：以当前 `backend/scripts/smoke_test.py` 输出为准
+- SQLite 冒烟：`53/53 PASS`（2026-07-25）
 - 前端生产构建：通过（存在包体积推荐警告）
 - MySQL E2E：PASS（登录、解析视频、强制交卷）
 
@@ -206,6 +208,57 @@ md5(question-bank:password)
 
 历史 MD5 用户在首次成功登录后自动升级为 PBKDF2。公开默认密码已从初始化数据中删除；已有数据库应执行编号迁移，并运行 `python -m app.cli.account_passwords initialize` 轮换弱默认密码，详见 `database/migrations/README.md`。
 
+## 近期修复（2026-07-25）
+
+修复管理端点击以下菜单报错的问题：
+
+- 题库管理
+- 知识点管理
+- 题目管理
+- 试卷管理
+- 考试任务
+
+### 问题原因
+
+1. 前端筛选会传空字符串（如 `bankId=`、`status=`），后端按整型解析时返回 422。
+2. 题库列表缺少 `tenantName`、`ownerName`、`manageable` 等前端字段。
+3. 题目列表无分页时仍返回分页对象，试卷组卷页期望数组，导致前端处理异常。
+4. 试卷列表缺少 `questionIds`，且管理端无法查看停用试卷。
+5. 考试任务列表缺少 `assignedCount` / `completedCount`，完成情况列无法正确展示。
+
+### 修复说明
+
+| 范围 | 变更 |
+| --- | --- |
+| 后端参数解析 | 新增 `empty_to_none` / `parse_optional_int` / `parse_optional_str`，空字符串视为未传 |
+| 题库接口 | 补齐租户名、创建人、可管理/授权标记；创建者自动获得 `MANAGE` 权限 |
+| 知识点 / 题目 / 试卷 | 支持筛选与正确分页；题目无分页返回数组；试卷返回 `questionIds` |
+| 考试任务 | 管理列表返回 `assignedCount`、`completedCount` |
+| 前端兼容 | 新增 `frontend/src/utils/list.js`（`asList` / `asPage`），管理页统一兜底列表形态 |
+| 错误提示 | Axios 拦截器优先展示后端 `message` / `detail` |
+
+### 关键代码位置
+
+- `backend/app/utils/paging.py`
+- `backend/app/api/routes/content.py`
+- `backend/app/api/routes/p0.py`
+- `backend/app/services/business_services.py`
+- `backend/app/services/exam_task_service.py`
+- `backend/app/services/bank_access_service.py`
+- `frontend/src/utils/list.js`
+- `frontend/src/views/admin/QuestionBankManage.vue`
+- `frontend/src/views/admin/KnowledgePoints.vue`
+- `frontend/src/views/admin/QuestionManage.vue`
+- `frontend/src/views/admin/PaperManage.vue`
+- `frontend/src/views/admin/ExamTaskManage.vue`
+- `frontend/src/api/http.js`
+
+### 上线后建议操作
+
+1. 重启后端服务使接口修复生效。
+2. 刷新前端页面，或重新构建/启动前端容器。
+3. 用管理员账号逐一点开上述 5 个管理菜单确认列表可正常加载。
+
 ## 输出位置
 
-本仓库为 question_bank 的 Python 改造输出，位于 D:\\tmp\\question-bank-py。
+本仓库为 question_bank 的 Python 改造输出；当前工作目录为项目根目录，可直接按上文本地或 Docker 方式启动。

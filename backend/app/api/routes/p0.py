@@ -12,6 +12,7 @@ from app.services.import_export_service import ImportExportService
 from app.services.paper_generate_service import PaperGenerateService
 from app.services.media_storage_service import MediaStorageService
 from app.services.p0_services import NoticeService, SystemManageService
+from app.utils.paging import parse_optional_int, parse_optional_str
 
 router = APIRouter(tags=["p0"])
 
@@ -226,12 +227,15 @@ def delete_comment(comment_id: int, user: CurrentUser = Depends(get_current_user
 
 # -------- exam tasks --------
 @router.get("/api/admin/exam-tasks")
-def admin_exam_tasks(name: Optional[str] = None, status: Optional[int] = None, current: Optional[int] = None, size: Optional[int] = None, user: CurrentUser = Depends(require_permission("EXAM_TASK")), db: Session = Depends(get_db)):
-    return ApiResponse.ok(ExamTaskService(db, user).admin_list(name, status, current, size))
+def admin_exam_tasks(name: Optional[str] = None, status: Optional[Any] = None, current: Optional[Any] = None, size: Optional[Any] = None, user: CurrentUser = Depends(require_permission("EXAM_TASK")), db: Session = Depends(get_db)):
+    return ApiResponse.ok(ExamTaskService(db, user).admin_list(parse_optional_str(name), parse_optional_int(status), parse_optional_int(current), parse_optional_int(size)))
 
 @router.get("/api/admin/exam-tasks/candidates")
-def exam_task_candidates(paperId: int = Query(...), user: CurrentUser = Depends(require_permission("EXAM_TASK")), db: Session = Depends(get_db)):
-    return ApiResponse.ok(ExamTaskService(db, user).candidates(paperId))
+def exam_task_candidates(paperId: Optional[Any] = None, user: CurrentUser = Depends(require_permission("EXAM_TASK")), db: Session = Depends(get_db)):
+    paper_id = parse_optional_int(paperId)
+    if paper_id is None:
+        return ApiResponse.ok([])
+    return ApiResponse.ok(ExamTaskService(db, user).candidates(paper_id))
 
 @router.get("/api/admin/exam-tasks/{task_id}")
 def admin_exam_task_detail(task_id: int, user: CurrentUser = Depends(require_permission("EXAM_TASK")), db: Session = Depends(get_db)):

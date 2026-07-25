@@ -39,6 +39,7 @@
 
 <script>
 import { fetchQuestionBanks } from '../api'
+import { asList } from '../utils/list'
 
 export default {
   data() {
@@ -65,7 +66,7 @@ export default {
   },
   methods: {
     async load() {
-      this.banks = await fetchQuestionBanks()
+      this.banks = asList(await fetchQuestionBanks())
       const current = this.banks.find(item => item.id === this.currentBankId && item.authorized)
       const first = this.banks.find(item => item.authorized)
       if (!current && first) {

@@ -156,6 +156,7 @@
 
 <script>
 import { deleteUser, exportAdminModule, fetchAiTokenStatus, fetchMyPermissions, fetchQuestionBanks, fetchRoleOptions, fetchTenantOptions, fetchUsers, resetUserPassword, saveUser } from '../../api'
+import { asList, asPage } from '../../utils/list'
 import { downloadBlob } from '../../utils/download'
 
 export default {
@@ -219,12 +220,12 @@ export default {
       })
     },
     async load() {
-      const result = await fetchUsers({ ...this.filters, current: this.page.current, size: this.page.size })
-      this.list = result.records || []
-      this.total = result.total || 0
-      this.page.current = result.current || 1
+      const result = asPage(await fetchUsers({ ...this.filters, current: this.page.current, size: this.page.size }))
+      this.list = result.records
+      this.total = result.total
+      this.page.current = result.current
     },
-    async loadBanks() { this.banks = await fetchQuestionBanks() },
+    async loadBanks() { this.banks = asList(await fetchQuestionBanks()) },
     async loadRoles() { this.roles = await fetchRoleOptions() },
     async loadTenants() { this.tenants = await fetchTenantOptions() },
     resetPage() {

@@ -312,8 +312,44 @@ class ExamTaskService:
 
     def _admin_ser(self, task: ExamTask):
         paper = self.db.get(Paper, task.paper_id)
-        user_count = self.db.scalar(select(func.count()).select_from(ExamTaskUser).where(ExamTaskUser.task_id == task.id)) or 0
-        return {"id": task.id, "tenantId": task.tenant_id, "bankId": task.bank_id, "paperId": task.paper_id, "paperName": paper.name if paper else "", "name": task.name, "description": task.description, "scheduleType": task.schedule_type, "startTime": task.start_time.isoformat(sep=" ") if task.start_time else None, "endTime": task.end_time.isoformat(sep=" ") if task.end_time else None, "maxAttempts": task.max_attempts, "passScore": float(task.pass_score) if task.pass_score is not None else None, "stopAfterPass": task.stop_after_pass, "resultPublishType": task.result_publish_type, "notifyEnabled": task.notify_enabled, "status": task.status, "createdBy": task.created_by, "userCount": user_count, "publishedAt": task.published_at.isoformat(sep=" ") if task.published_at else None, "createdAt": task.created_at.isoformat(sep=" ") if task.created_at else None}
+        assigned_count = self.db.scalar(select(func.count()).select_from(ExamTaskUser).where(ExamTaskUser.task_id == task.id)) or 0
+        completed_count = self.db.scalar(
+            select(func.count()).select_from(ExamTaskUser).where(
+                ExamTaskUser.task_id == task.id,
+                ExamTaskUser.completed_at.is_not(None),
+            )
+        ) or 0
+        if completed_count == 0:
+            completed_count = self.db.scalar(
+                select(func.count(func.distinct(ExamRecord.user_id))).where(
+                    ExamRecord.task_id == task.id,
+                    ExamRecord.submit_time.is_not(None),
+                )
+            ) or 0
+        return {
+            "id": task.id,
+            "tenantId": task.tenant_id,
+            "bankId": task.bank_id,
+            "paperId": task.paper_id,
+            "paperName": paper.name if paper else "",
+            "name": task.name,
+            "description": task.description,
+            "scheduleType": task.schedule_type,
+            "startTime": task.start_time.isoformat(sep=" ") if task.start_time else None,
+            "endTime": task.end_time.isoformat(sep=" ") if task.end_time else None,
+            "maxAttempts": task.max_attempts,
+            "passScore": float(task.pass_score) if task.pass_score is not None else None,
+            "stopAfterPass": task.stop_after_pass,
+            "resultPublishType": task.result_publish_type,
+            "notifyEnabled": task.notify_enabled,
+            "status": task.status,
+            "createdBy": task.created_by,
+            "userCount": assigned_count,
+            "assignedCount": assigned_count,
+            "completedCount": completed_count,
+            "publishedAt": task.published_at.isoformat(sep=" ") if task.published_at else None,
+            "createdAt": task.created_at.isoformat(sep=" ") if task.created_at else None,
+        }
 
     def _record_ser(self, record: ExamRecord):
         return {"id": record.id, "examRecordId": record.id, "attemptNo": record.attempt_no, "score": float(record.score or 0), "totalScore": float(record.total_score or 0), "durationSeconds": record.duration_seconds or 0, "submitTime": record.submit_time.isoformat(sep=" ") if record.submit_time else None, "forcedSubmit": bool(record.forced_submit)}

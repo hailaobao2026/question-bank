@@ -100,12 +100,15 @@ class QuestionService:
             grouped.setdefault(opt.question_id, []).append(opt)
         return grouped
     def list_questions(self, bank_id, knowledge_point_id, qtype, difficulty, keyword, current, size):
-        page, page_size, offset = page_params(current, size)
+        from app.utils.paging import has_pagination
         query = select(Question).where(Question.status == 1)
         count_query = select(func.count()).select_from(Question).where(Question.status == 1)
         authorized = self.access.current_authorized_bank_ids()
         if not authorized and self.user.role_code != "ADMIN":
-            return page_result([], 0, page, page_size)
+            if has_pagination(current, size):
+                page, page_size, _ = page_params(current, size)
+                return page_result([], 0, page, page_size)
+            return []
         if self.user.role_code != "ADMIN":
             query = query.where(Question.bank_id.in_(authorized)); count_query = count_query.where(Question.bank_id.in_(authorized))
         if bank_id:
@@ -118,10 +121,15 @@ class QuestionService:
             query = query.where(Question.difficulty == difficulty); count_query = count_query.where(Question.difficulty == difficulty)
         if keyword:
             like = f"%{keyword}%"; query = query.where(Question.title.like(like)); count_query = count_query.where(Question.title.like(like))
-        total = self.db.scalar(count_query) or 0
-        rows = self.db.scalars(query.order_by(Question.id.desc()).offset(offset).limit(page_size)).all()
+        if has_pagination(current, size):
+            page, page_size, offset = page_params(current, size)
+            total = self.db.scalar(count_query) or 0
+            rows = self.db.scalars(query.order_by(Question.id.desc()).offset(offset).limit(page_size)).all()
+            options_map = self.attach_options(rows)
+            return page_result([serialize_question(q, options_map.get(q.id, [])) for q in rows], total, page, page_size)
+        rows = self.db.scalars(query.order_by(Question.id.desc())).all()
         options_map = self.attach_options(rows)
-        return page_result([serialize_question(q, options_map.get(q.id, [])) for q in rows], total, page, page_size)
+        return [serialize_question(q, options_map.get(q.id, [])) for q in rows]
     def get_question(self, question_id: int, hide_answer: bool = False):
         q = self.db.get(Question, question_id)
         if q is None: raise AppError("题目不存在")

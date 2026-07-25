@@ -152,6 +152,7 @@
 
 <script>
 import { deletePaper, exportAdminModule, fetchKnowledgePoints, fetchPapers, fetchQuestionBanks, fetchQuestions, generateAiPaper, savePaper } from '../../api'
+import { asList, asPage } from '../../utils/list'
 import { ensureAiReady } from '../../utils/aiAccess'
 import { downloadBlob } from '../../utils/download'
 import { difficultyText, questionTypeText } from '../../utils/dicts'
@@ -236,16 +237,16 @@ export default {
   },
   methods: {
     async load() {
-      const result = await fetchPapers({ ...this.filters, current: this.page.current, size: this.page.size })
-      this.list = result.records || []
-      this.total = result.total || 0
-      this.page.current = result.current || 1
+      const result = asPage(await fetchPapers({ ...this.filters, current: this.page.current, size: this.page.size }))
+      this.list = result.records
+      this.total = result.total
+      this.page.current = result.current
     },
     async loadQuestionOptions() {
       const [questions, knowledgePoints, banks] = await Promise.all([fetchQuestions({}), fetchKnowledgePoints(), fetchQuestionBanks()])
-      this.questions = questions
-      this.knowledgePoints = knowledgePoints
-      this.banks = banks
+      this.questions = asList(questions)
+      this.knowledgePoints = asList(knowledgePoints)
+      this.banks = asList(banks)
     },
     resetPage() {
       this.page.current = 1

@@ -101,6 +101,7 @@
 
 <script>
 import { deleteQuestionBank, fetchQuestionBanks, fetchTenantOptions, saveQuestionBank } from '../../api'
+import { asList, asPage } from '../../utils/list'
 
 export default {
   data() {
@@ -154,13 +155,13 @@ export default {
   },
   methods: {
     async load() {
-      const result = await fetchQuestionBanks({ ...this.filters, current: this.page.current, size: this.page.size })
-      this.list = result.records || []
-      this.total = result.total || 0
-      this.page.current = result.current || 1
+      const result = asPage(await fetchQuestionBanks({ ...this.filters, current: this.page.current, size: this.page.size }))
+      this.list = result.records
+      this.total = result.total
+      this.page.current = result.current
     },
     async loadOwnerOptions() {
-      this.ownerSource = this.isSuperAdmin ? await fetchQuestionBanks() : []
+      this.ownerSource = this.isSuperAdmin ? asList(await fetchQuestionBanks()) : []
     },
     async loadTenants() { this.tenants = await fetchTenantOptions() },
     resetPage() {

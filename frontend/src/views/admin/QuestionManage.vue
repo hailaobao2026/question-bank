@@ -274,6 +274,7 @@
 
 <script>
 import { deleteQuestion, downloadQuestionImportTemplate, exportAdminModule, fetchKnowledgePoints, fetchQuestionBanks, fetchQuestions, generateAiQuestions, importQuestions, saveQuestion, uploadQuestionAnalysisVideo } from '../../api'
+import { asList, asPage } from '../../utils/list'
 import { ensureAiReady } from '../../utils/aiAccess'
 import { difficultyText, questionTypeText } from '../../utils/dicts'
 import { downloadBlob } from '../../utils/download'
@@ -340,8 +341,8 @@ export default {
   },
   async created() {
     const [knowledgePoints, banks] = await Promise.all([fetchKnowledgePoints(), fetchQuestionBanks()])
-    this.knowledgePoints = knowledgePoints
-    this.banks = banks
+    this.knowledgePoints = asList(knowledgePoints)
+    this.banks = asList(banks)
     this.load()
   },
   watch: {
@@ -408,7 +409,7 @@ export default {
     questionTypeText,
     difficultyText,
     async load() {
-      const result = await fetchQuestions({
+      const result = asPage(await fetchQuestions({
         title: this.filters.keyword,
         bankId: this.filters.bankId,
         knowledgePointId: this.filters.knowledgePointId,
@@ -416,10 +417,10 @@ export default {
         difficulty: this.filters.difficulty,
         current: this.page.current,
         size: this.page.size
-      })
-      this.list = result.records || []
-      this.total = result.total || 0
-      this.page.current = result.current || 1
+      }))
+      this.list = result.records
+      this.total = result.total
+      this.page.current = result.current
       this.selectedQuestions = []
     },
     handleSelectionChange(selection) {

@@ -30,9 +30,23 @@ http.interceptors.response.use(response => {
     store.commit('logout')
     router.replace('/login')
   }
-  const message = error.code === 'ECONNABORTED'
+  let message = error.code === 'ECONNABORTED'
     ? '请求处理时间较长，请稍后重试'
     : (error.message || '网络异常')
+  const body = error.response && error.response.data
+  if (body) {
+    if (typeof body === 'string' && body.trim()) {
+      message = body
+    } else if (body.message) {
+      message = body.message
+    } else if (body.detail) {
+      if (typeof body.detail === 'string') message = body.detail
+      else if (Array.isArray(body.detail) && body.detail.length) {
+        const first = body.detail[0]
+        message = first.msg || first.message || message
+      }
+    }
+  }
   Message.error(message)
   return Promise.reject(error)
 })

@@ -66,6 +66,7 @@
 
 <script>
 import { fetchKnowledgePoints, fetchPracticeQuestions, submitPractice } from '../../api'
+import { asList } from '../../utils/list'
 
 export default {
   data() {
@@ -77,7 +78,7 @@ export default {
     currentBankId() { return this.$store.state.currentBankId }
   },
   async created() {
-    this.knowledgePoints = await fetchKnowledgePoints()
+    this.knowledgePoints = asList(await fetchKnowledgePoints())
     this.load()
   },
   watch: {

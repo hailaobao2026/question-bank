@@ -121,6 +121,7 @@
 
 <script>
 import { closeExamTask, deleteExamTask, fetchAdminExamTask, fetchAdminExamTasks, fetchExamTaskCandidates, fetchPapers, publishExamTask, saveExamTask } from '../../api'
+import { asList, asPage } from '../../utils/list'
 import { formatDateTime } from '../../utils/date'
 
 const blank = () => ({ id: null, name: '', paperId: '', description: '', scheduleType: 'PERMANENT', startTime: null, endTime: null, maxAttempts: 1, passScore: null, stopAfterPass: 1, resultPublishType: 'IMMEDIATE', notifyEnabled: 1, userIds: [] })
@@ -140,12 +141,12 @@ export default {
   methods: {
     async load() { await Promise.all([this.loadTasks(), this.loadPapers()]) },
     async loadTasks() {
-      const result = await fetchAdminExamTasks({ ...this.filters, current: this.page.current, size: this.page.size })
-      this.list = result.records || []
-      this.total = result.total || 0
-      this.page.current = result.current || 1
+      const result = asPage(await fetchAdminExamTasks({ ...this.filters, current: this.page.current, size: this.page.size }))
+      this.list = result.records
+      this.total = result.total
+      this.page.current = result.current
     },
-    async loadPapers() { this.papers = await fetchPapers() },
+    async loadPapers() { this.papers = asList(await fetchPapers()) },
     resetPage() { this.page.current = 1; this.loadTasks() },
     resetFilters() { this.filters = { name: '', status: '' }; this.resetPage() },
     openCreate() { this.form = blank(); this.step = 0; this.candidates = []; this.visible = true },
